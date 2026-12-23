@@ -1,0 +1,13 @@
+# Data Dictionary — `data/restaurants_raw.csv`
+
+| Table | Column | Meaning | Unit / Allowed Values | Owning Team | Data-Quality Risk |
+|---|---|---|---|---|---|
+| `restaurants_raw.csv` | `restaurant_id` | Unique listing identifier | Positive integer | Data Engineering & Catalog Operations | After dropping 45 exact duplicate rows, IDs are unique in this extract, but upstream re-exports could introduce ID collisions or recycled identifiers. |
+| `restaurants_raw.csv` | `restaurant_name` | Display name of the restaurant | Text string | Partner Onboarding Team | Names are generated synthetically and are not unique across brands or branches, so they cannot be used as a join key or deduplication key. |
+| `restaurants_raw.csv` | `city` | City of the restaurant listing | 8 Tier-1 + 4 Tier-2 city names (text) | Partner Onboarding & Geo Ops | Planted spelling, casing, and whitespace variants produced **24** distinct raw values instead of **12**; also includes **363** out-of-scope Tier-2 rows after deduplication. |
+| `restaurants_raw.csv` | `cuisine` | Primary cuisine served by the restaurant | 12 cuisine labels (text) | Category Merchandising Team | Planted spelling, hyphenation, casing, and whitespace variants produced **21** distinct raw values instead of **12**. |
+| `restaurants_raw.csv` | `price_for_two` | Typical meal price for two people | Integer, INR (> 0; valid ≤ INR 3,000) | Pricing & Assortment Team | Planted extra-zero typos created **13** impossible values above INR 3,000, which skew average prices if not replaced with the valid median (INR 370.0000). |
+| `restaurants_raw.csv` | `rating` | Average customer rating | Decimal, 0.0 to 5.0 | Trust & Quality Team | Contains **109** blank ratings and **14** impossible values above 5.0 (missing decimal point, e.g., 45), requiring median replacement (4.1000) and mean imputation (4.0911). |
+| `restaurants_raw.csv` | `rating_count` | Number of customer ratings behind `rating` | Positive integer (count) | Trust & Quality Team | Not filtered or weighted in the Part B/C averages, so a restaurant with only a few ratings receives the same weight in `mean_rating` as one with hundreds. |
+| `restaurants_raw.csv` | `monthly_orders` | Total orders received in one month | Non-negative integer (orders) | Marketplace Analytics Team | Contains **13** negative order counts, which are physically impossible and would depress totals and means if not replaced with the valid median (278.0000). |
+| `restaurants_raw.csv` | `is_chain` | Indicator of whether the restaurant belongs to a chain | `Yes` / `No` (mapped to `1` / `0`) | Partner Diversity Team | Contains **89** de-duplicated rows with non-standard spellings (anything other than exact `Yes` or `No`, such as `yes`, `Y`, `no`, `N`). |
